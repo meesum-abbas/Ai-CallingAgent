@@ -1,0 +1,114 @@
+{
+  "categories": {
+    "appetizers": [
+      {
+        "id": "app001",
+        "name": "Samosa",
+        "name_urdu": "Samosa",
+        "price": 50,
+        "available": true,
+        "description": "Crispy pastry filled with spiced potatoes"
+      },
+      {
+        "id": "app002",
+        "name": "Pakora",
+        "name_urdu": "Pakora",
+        "price": 80,
+        "available": true,
+        "description": "Deep fried vegetable fritters"
+      }
+    ],
+    "main_course": [
+      {
+        "id": "main001",
+        "name": "Chicken Biryani",
+        "name_urdu": "Chicken Biryani",
+        "price": 350,
+        "available": true,
+        "description": "Aromatic rice with tender chicken",
+        "popular": true
+      },
+      {
+        "id": "main002",
+        "name": "Beef Karahi",
+        "name_urdu": "Beef Karahi",
+        "price": 450,
+        "available": true,
+        "description": "Spicy beef curry in traditional karahi",
+        "popular": true
+      },
+      {
+        "id": "main003",
+        "name": "Chicken Tikka",
+        "name_urdu": "Chicken Tikka",
+        "price": 300,
+        "available": true,
+        "description": "Grilled marinated chicken pieces"
+      },
+      {
+        "id": "main004",
+        "name": "Mutton Korma",
+        "name_urdu": "Mutton Korma",
+        "price": 500,
+        "available": false,
+        "description": "Rich mutton curry with yogurt"
+      }
+    ],
+    "breads": [
+      {
+        "id": "bread001",
+        "name": "Naan",
+        "name_urdu": "Naan",
+        "price": 30,
+        "available": true,
+        "description": "Traditional tandoor bread"
+      },
+      {
+        "id": "bread002",
+        "name": "Garlic Naan",
+        "name_urdu": "Garlic Naan",
+        "price": 50,
+        "available": true,
+        "description": "Naan with garlic and butter"
+      }
+    ],
+    "drinks": [
+      {
+        "id": "drink001",
+        "name": "Mango Lassi",
+        "name_urdu": "Mango Lassi",
+        "price": 120,
+        "available": true,
+        "description": "Sweet mango yogurt drink"
+      },
+      {
+        "id": "drink002",
+        "name": "Soft Drink",
+        "name_urdu": "Soft Drink",
+        "price": 80,
+        "available": true,
+        "description": "Coke, Sprite, Fanta"
+      }
+    ]
+  },
+  "combos": [
+    {
+      "id": "combo001",
+      "name": "Family Deal",
+      "name_urdu": "Family Deal",
+      "price": 1200,
+      "items": ["main001", "main002", "bread001", "bread001", "drink001", "drink001"],
+      "available": true,
+      "description": "2 Biryani, 2 Karahi, 4 Naan, 2 Drinks"
+    }
+  ],
+  "business_hours": {
+    "monday": {"open": "11:00", "close": "23:00"},
+    "tuesday": {"open": "11:00", "close": "23:00"},
+    "wednesday": {"open": "11:00", "close": "23:00"},
+    "thursday": {"open": "11:00", "close": "23:00"},
+    "friday": {"open": "12:00", "close": "00:00"},
+    "saturday": {"open": "11:00", "close": "00:00"},
+    "sunday": {"open": "11:00", "close": "23:00"}
+  }
+}

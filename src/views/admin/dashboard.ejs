@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <div class="admin-container">
+    <div class="admin-header">
+      <h1>📊 Admin Dashboard</h1>
+      <a href="/admin/logout" class="btn-logout">Logout</a>
+    </div>
+
+    <div class="stats-container">
+      <%
+        const statsMap = {};
+        stats.forEach(s => { statsMap[s.status] = s; });
+      %>
+      <div class="stat-card">
+        <div class="stat-value"><%= statsMap.pending?.count || 0 %></div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><%= statsMap.confirmed?.count || 0 %></div>
+        <div class="stat-label">Confirmed</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><%= statsMap.preparing?.count || 0 %></div>
+        <div class="stat-label">Preparing</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value"><%= statsMap.delivered?.count || 0 %></div>
+        <div class="stat-label">Delivered</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <a href="/admin" class="filter-btn <%= !currentFilter ? 'active' : '' %>">All</a>
+      <a href="/admin?status=pending" class="filter-btn <%= currentFilter === 'pending' ? 'active' : '' %>">Pending</a>
+      <a href="/admin?status=confirmed" class="filter-btn <%= currentFilter === 'confirmed' ? 'active' : '' %>">Confirmed</a>
+      <a href="/admin?status=preparing" class="filter-btn <%= currentFilter === 'preparing' ? 'active' : '' %>">Preparing</a>
+      <a href="/admin?status=delivered" class="filter-btn <%= currentFilter === 'delivered' ? 'active' : '' %>">Delivered</a>
+    </div>
+
+    <div class="orders-container" id="ordersContainer">
+      <% if (orders.length === 0) { %>
+        <div class="no-orders">No orders found</div>
+      <% } else { %>
+        <% orders.forEach(order => { %>
+          <div class="order-card" data-order-id="<%= order.id %>">
+            <div class="order-header">
+              <div class="order-id">#<%= order.id %></div>
+              <div class="order-time"><%= new Date(order.created_at).toLocaleString() %></div>
+            </div>
+
+            <div class="order-details">
+              <% if (order.customer_name) { %>
+                <div><strong>Customer:</strong> <%= order.customer_name %></div>
+              <% } %>
+              <% if (order.phone) { %>
+                <div><strong>Phone:</strong> <%= order.phone %></div>
+              <% } %>
+              <% if (order.address) { %>
+                <div><strong>Address:</strong> <%= order.address %></div>
+              <% } %>
+              <div><strong>Type:</strong> <%= order.order_type || 'delivery' %></div>
+            </div>
+
+            <div class="order-items">
+              <% order.items.forEach(item => { %>
+                <div class="order-item">
+                  <span><%= item.quantity %>x <%= item.name %></span>
+                  <span>Rs. <%= item.total %></span>
+                </div>
+              <% }); %>
+            </div>
+
+            <div class="order-footer">
+              <div class="order-total">Total: Rs. <%= order.order_total %></div>
+              <select class="status-select" data-order-id="<%= order.id %>">
+                <option value="pending" <%= order.status === 'pending' ? 'selected' : '' %>>Pending</option>
+                <option value="confirmed" <%= order.status === 'confirmed' ? 'selected' : '' %>>Confirmed</option>
+                <option value="preparing" <%= order.status === 'preparing' ? 'selected' : '' %>>Preparing</option>
+                <option value="delivered" <%= order.status === 'delivered' ? 'selected' : '' %>>Delivered</option>
+                <option value="cancelled" <%= order.status === 'cancelled' ? 'selected' : '' %>>Cancelled</option>
+              </select>
+            </div>
+          </div>
+        <% }); %>
+      <% } %>
+    </div>
+  </div>
+
+  <script src="/js/admin.js"></script>
+</body>
+</html>

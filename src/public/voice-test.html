@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Voice Call Order - Enhanced</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .call-container {
+      background: white;
+      border-radius: 30px;
+      padding: 50px 40px;
+      max-width: 500px;
+      width: 100%;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.4);
+      text-align: center;
+    }
+
+    .call-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .call-timer {
+      font-size: 14px;
+      color: #666;
+      font-weight: 600;
+    }
+
+    .connection-quality {
+      display: flex;
+      gap: 3px;
+      align-items: flex-end;
+    }
+
+    .quality-bar {
+      width: 4px;
+      background: #ddd;
+      border-radius: 2px;
+      transition: background 0.3s;
+    }
+
+    .quality-bar:nth-child(1) { height: 8px; }
+    .quality-bar:nth-child(2) { height: 12px; }
+    .quality-bar:nth-child(3) { height: 16px; }
+    .quality-bar:nth-child(4) { height: 20px; }
+
+    .quality-bar.active { background: #4caf50; }
+
+    .call-status {
+      font-size: 16px;
+      color: #666;
+      margin-bottom: 20px;
+      min-height: 25px;
+      font-weight: 500;
+    }
+
+    .call-status.active {
+      color: #4caf50;
+    }
+
+    .avatar {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0 auto 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      color: white;
+      box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+    }
+
+    .avatar.speaking {
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+      }
+      50% {
+        transform: scale(1.05);
+        box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+      }
+    }
+
+    .restaurant-name {
+      font-size: 28px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 5px;
+    }
+
+    .call-info {
+      font-size: 14px;
+      color: #999;
+      margin-bottom: 30px;
+    }
+
+    .language-selector {
+      margin-bottom: 20px;
+    }
+
+    .language-selector select {
+      padding: 10px 20px;
+      border: 2px solid #667eea;
+      border-radius: 10px;
+      font-size: 15px;
+      cursor: pointer;
+      background: white;
+    }
+
+    .waveform-container {
+      height: 60px;
+      margin: 20px 0;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .waveform-container.active {
+      display: flex;
+    }
+
+    .waveform-bar {
+      width: 4px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 2px;
+      transition: height 0.1s ease;
+    }
+
+    .realtime-transcript {
+      background: #f5f5f5;
+      padding: 15px;
+      border-radius: 12px;
+      margin: 20px 0;
+      min-height: 50px;
+      font-size: 14px;
+      color: #666;
+      font-style: italic;
+      display: none;
+    }
+
+    .realtime-transcript.active {
+      display: block;
+    }
+
+    .transcript-box {
+      background: #f5f5f5;
+      padding: 20px;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      min-height: 120px;
+      max-height: 200px;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .transcript-box p {
+      margin-bottom: 12px;
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .transcript-box .user {
+      color: #667eea;
+      font-weight: 600;
+    }
+
+    .transcript-box .ai {
+      color: #333;
+    }
+
+    .vad-status {
+      font-size: 12px;
+      color: #999;
+      margin-top: 10px;
+    }
+
+    .noise-indicator {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ddd;
+      margin-left: 5px;
+    }
+
+    .noise-indicator.active {
+      background: #4caf50;
+      animation: blink 1s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .call-controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    .call-btn {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      font-size: 30px;
+      transition: all 0.3s;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .call-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .call-btn.start {
+      background: #4caf50;
+      color: white;
+    }
+
+    .call-btn.end {
+      background: #e74c3c;
+      color: white;
+    }
+
+    .call-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .order-confirmed {
+      background: #4caf50;
+      color: white;
+      padding: 20px;
+      border-radius: 15px;
+      margin-top: 20px;
+      display: none;
+    }
+
+    .order-confirmed.show {
+      display: block;
+      animation: slideIn 0.5s;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .quick-replies {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 15px 0;
+      justify-content: center;
+    }
+
+    .quick-reply-btn {
+      padding: 8px 16px;
+      background: #f0f0f0;
+      border: 2px solid #667eea;
+      border-radius: 20px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: #333;
+    }
+
+    .quick-reply-btn:hover {
+      background: #667eea;
+      color: white;
+      transform: translateY(-2px);
+    }
+
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="call-container">
+    <div class="call-header">
+      <div class="call-timer" id="callTimer">00:00</div>
+      <div class="connection-quality" id="connectionQuality">
+        <div class="quality-bar"></div>
+        <div class="quality-bar"></div>
+        <div class="quality-bar"></div>
+        <div class="quality-bar"></div>
+      </div>
+    </div>
+
+    <div class="call-status" id="callStatus">Press call button to start</div>
+
+    <div class="avatar" id="avatar">🍽️</div>
+
+    <div class="restaurant-name">Restaurant AI</div>
+    <div class="call-info">Enhanced Voice Assistant</div>
+
+    <div class="language-selector">
+      <label for="languageSelect" style="font-size: 12px; color: #666; display: block; margin-bottom: 5px;">
+        Select your language before calling:
+      </label>
+      <select id="languageSelect">
+        <option value="en-US">English</option>
+        <option value="ur-PK">Urdu (Roman)</option>
+      </select>
+    </div>
+
+    <div class="waveform-container" id="waveform">
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+      <div class="waveform-bar"></div>
+    </div>
+
+    <div class="realtime-transcript" id="realtimeTranscript">
+      Listening...
+    </div>
+
+    <div class="transcript-box" id="transcriptBox">
+      <p class="ai">Welcome! Press the call button to start ordering.</p>
+    </div>
+
+    <div class="quick-replies hidden" id="quickReplies">
+      <!-- Quick reply buttons will be inserted here -->
+    </div>
+
+    <div class="vad-status">
+      Voice Detection: <span id="vadStatus">Ready</span>
+      <span class="noise-indicator" id="noiseIndicator"></span>
+    </div>
+
+    <div class="call-controls">
+      <button class="call-btn start" id="startBtn" title="Start Call">📞</button>
+      <button class="call-btn end hidden" id="endBtn" title="End Call">📵</button>
+    </div>
+
+    <div class="order-confirmed" id="orderConfirmed">
+      ✅ Order confirmed! Order #<span id="orderId"></span>
+    </div>
+  </div>
+
+  <script src="/js/voice-call.js"></script>
+</body>
+</html>
